@@ -46,3 +46,10 @@ yarn-error.log
 !**/storage/**/.gitignore
 /coaching/application/cache/*
 !/coaching/application/cache/index.html
+# Separate apps that live on the server but are not part of this repo
+/aps/
+/coaching/
+/liveclass/
+/liveclasses/
+/meet/
+/s/

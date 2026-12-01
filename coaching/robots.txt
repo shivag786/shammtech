@@ -1,6 +1,0 @@
-User-Agent 
-Disallow category
-Disallow tag
-Disallow 404.php
-
-httpshenryclasses.comsitemaps.xml
