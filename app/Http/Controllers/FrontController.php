@@ -112,7 +112,7 @@ class FrontController extends Controller
     // Redesigned homepage preview (/new-home). Swap into '/' once approved.
     public function newHome()
     {
-        $our_client   = DB::table('our_clients')->where('status', 1)->limit(8)->get();
+        $our_client   = DB::table('our_clients')->where('status', 1)->get();
         $testinomials = DB::table('testinomials')->where('status', 1)->get();
         $our_services = DB::table('our_services')->where('status', 1)->get();
         $works = DB::table('works')
@@ -124,8 +124,9 @@ class FrontController extends Controller
             ->orderBy('works.id', 'DESC')
             ->get();
         $worksByCategory = $works->groupBy('category_name');
+        $team_members = DB::table('teams')->where('status', 1)->orderBy('show_order')->orderBy('id')->get();
 
-        return view('newfront.new_home', compact('our_client', 'testinomials', 'our_services', 'worksByCategory'));
+        return view('site.home', compact('our_client', 'testinomials', 'our_services', 'worksByCategory', 'team_members'));
     }
 
     public function detail($id)
@@ -145,7 +146,7 @@ class FrontController extends Controller
                    ->first();
     
         // 404 if not found
-        if (!$work) abort(404);
+        if (!$work) return response()->view('site.404', [], 404);
     
         // Fetch up to 4 related works from the same category (excluding current)
         $related_works = DB::table('works')
@@ -158,32 +159,32 @@ class FrontController extends Controller
                             ->limit(4)
                             ->get();
     
-        return view('newfront.portfolio_detail', compact('work', 'related_works'));
+        return view('site.portfolio', compact('work', 'related_works'));
     }
     
     function privacy_policy()
     {
-        return view('fornt.privacy_policy');
+        return view('site.legal.privacy');
     }
     
     function terms()
     {
-        return view('fornt.terms');
+        return view('site.legal.terms');
     }
     
     function disclaimer()
     {
-        return view('fornt.disclaimer');
+        return view('site.legal.disclaimer');
     }
     
     function cookies_policy()
     {
-        return view('fornt.cookies_policy');
+        return view('site.legal.cookies');
     }
     
     function refund_policy()
     {
-        return view('fornt.refund_policy');
+        return view('site.legal.refund');
     }
     
     public function user_login(Request $request)
@@ -214,7 +215,7 @@ class FrontController extends Controller
             }
         }
     
-        return view('fornt.login');
+        return view('site.login');
     }
     
     public function thankyou(Request $request)
@@ -222,7 +223,18 @@ class FrontController extends Controller
         // You can also fetch flash message or API key from session
         $successMessage = session('success', 'Thank you for your purchase!');
 
-        return view('fornt.thankyou', compact('successMessage'));
+        // Latest package bought by the signed-in user (user_packages has no expiry column)
+        $lastPackage = null;
+        if (Session::get('email')) {
+            $lastPackage = DB::table('user_packages')
+                ->leftJoin('packages', 'user_packages.package_id', '=', 'packages.id')
+                ->where('user_packages.email', Session::get('email'))
+                ->orderBy('user_packages.id', 'desc')
+                ->select('user_packages.*', 'packages.name', 'packages.duration')
+                ->first();
+        }
+
+        return view('site.thankyou', compact('successMessage', 'lastPackage'));
     }
     
     public function purchasePackage(Request $request)
@@ -259,7 +271,7 @@ class FrontController extends Controller
         }
 
         // Show checkout page (with Razorpay/Stripe/PayPal)
-        return view('fornt.buyPackage', compact('package'));
+        return view('site.checkout', compact('package'));
     }
     
     public function package()
@@ -275,7 +287,14 @@ class FrontController extends Controller
             return  redirect('/');
         }
         $ser_del=$ser_del[0];
-        return view('fornt.service_details',compact('slug','ser_del'));
+        $works = DB::table('works')
+            ->leftJoin('service_category', 'works.category', '=', 'service_category.id')
+            ->select('works.*', 'service_category.name as category_name')
+            ->where('works.status', 1)
+            ->orderBy('works.id', 'DESC')
+            ->limit(3)
+            ->get();
+        return view('site.service',compact('slug','ser_del','works'));
     }
     
     public function contact_us(Request $request)
@@ -304,7 +323,7 @@ class FrontController extends Controller
             ]);
         }
     
-        return view('front.contact_us');
+        return view('site.contact');
     }
     
     public function comming_soon($slug='na')
@@ -314,7 +333,7 @@ class FrontController extends Controller
         {
             return  $this->service_details($slug);
         }
-        return view('fornt.comming_soon');
+        return response()->view('site.404', [], 404);
     }
     public function foldertoDB()
     {
