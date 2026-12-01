@@ -1,0 +1,48 @@
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+
+# --- Server-only content kept out of the (public) repo ---
+# Archives / backups
+*.zip
+# Environment files in every app (examples are kept)
+**/.env
+**/.env.*
+!**/.env.example
+# Dependencies (installed with composer/npm on the server)
+**/vendor/
+**/node_modules/
+# User-uploaded files
+/public/uploads/
+/public/portfolio_img/
+/public/blog_img/
+/coaching/upload/
+# Hard-coded DB credentials (CodeIgniter) – keep on server only
+/coaching/application/config/database.php
+# Logs
+**/error_log
+**/*.log
+# Uploads inside sub-apps
+**/public/uploads/
+/coaching/images/user-thumb/
+# Runtime storage in every app (sessions, compiled views, cache, user files)
+**/storage/app/public/*
+**/storage/framework/sessions/*
+**/storage/framework/views/*
+**/storage/framework/cache/*
+**/storage/logs/*
+!**/storage/**/.gitignore
+/coaching/application/cache/*
+!/coaching/application/cache/index.html

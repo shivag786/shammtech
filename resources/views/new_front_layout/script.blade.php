@@ -1,0 +1,1 @@
+<script src="{{url('/front_assets')}}/js/scriptsNew.js"></script>
